@@ -33,7 +33,9 @@ fi
 if [ -n "$base" ]; then
     range="$base..HEAD"
 else
-    range=$(git rev-list --max-parents=0 HEAD)
+    # A branch the remote does not have yet: everything HEAD carries that no remote already does,
+    # so a new branch is judged on the commits it actually adds rather than on the whole history.
+    range=$(git rev-list --not --remotes HEAD | tr '\n' ' ')
 fi
 
 bad=$(git log --format='%h %an <%ae> | %cn <%ce>' "$range" | grep -v -F "$name <$email> | $name <$email>" || true)
