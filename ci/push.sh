@@ -31,14 +31,22 @@ else
     base=""
 fi
 if [ -n "$base" ]; then
-    range="$base..HEAD"
+    commits=$(git rev-list "$base..HEAD")
 else
     # A branch the remote does not have yet: everything HEAD carries that no remote already does,
     # so a new branch is judged on the commits it actually adds rather than on the whole history.
-    range=$(git rev-list --not --remotes HEAD | tr '\n' ' ')
+    commits=$(git rev-list --not --remotes HEAD)
 fi
 
-bad=$(git log --format='%h %an <%ae> | %cn <%ce>' "$range" | grep -v -F "$name <$email> | $name <$email>" || true)
+bad=""
+for c in $commits; do
+    author=$(git log -1 --format='%an <%ae>' "$c")
+    committer=$(git log -1 --format='%cn <%ce>' "$c")
+    if [ "$author" != "$name <$email>" ] || [ "$committer" != "$name <$email>" ]; then
+        bad="$bad$(git log -1 --format='%h %an <%ae> | %cn <%ce>' "$c")
+"
+    fi
+done
 if [ -n "$bad" ]; then
     echo "ci/push.sh: these commits do not carry $name <$email> as both author and committer:" >&2
     echo "$bad" >&2
