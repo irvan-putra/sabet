@@ -1,0 +1,104 @@
+// The page. It builds the scene, loads the match from src/game, and draws what the match says.
+import * as THREE from "three";
+import { Session } from "@purrnet/cheetah";
+import { Simulation } from "@purrnet/three";
+// Written by `npm run dev` and `npm run build`. Run one of them once before `tsc --noEmit` on a fresh checkout.
+import { game } from "./game/game.js";
+import { BLUE, EMPTY, RED, Sabet } from "./match/board.js";
+import { TILE_HEIGHT } from "./match/layout.js";
+import { mountHud } from "./ui/hud.js";
+import { mountLobby } from "./ui/lobby.js";
+import { createBoard, type BoardView } from "./view/board.js";
+import { createStage, fitStage } from "./view/stage.js";
+
+const canvas = document.querySelector<HTMLCanvasElement>("#game")!;
+const frame = document.querySelector<HTMLElement>("#frame")!;
+
+const stage = createStage(canvas);
+
+// One match per page. With player-hosted, whoever opens the room runs the match for both; the other joins with the code
+// (src/ui/lobby.ts) and its taps are ordered by the host. No account and no project key are needed.
+const sim = await Simulation.load(game, { scene: stage.scene, canvas, hosting: "player-hosted" });
+
+const boardOf = () => sim.entities(Sabet)[0];
+const sideOf = (player: number): number =>
+    player !== 0 && player === Sabet.redSeat ? RED : player !== 0 && player === Sabet.blueSeat ? BLUE : EMPTY;
+
+let boardView: BoardView | null = null;
+const hud = mountHud(frame, () => boardOf()?.again());
+const lobby = mountLobby(frame);
+
+// The tap needs nothing here: Cheetah reads the pointer on this canvas once a tick (src/match/tap.ts), the match turns
+// it into a tile, and the board decides who claimed it.
+rendererLoop();
+
+function rendererLoop(): void {
+    let time = 0;
+    let last = performance.now();
+    stage.renderer.setAnimationLoop(() => {
+        const now = performance.now();
+        time += Math.min(0.1, (now - last) / 1000);
+        last = now;
+
+        fitStage(stage, canvas);
+        sim.frame();
+
+        const board = boardOf();
+        if (board) {
+            if (!boardView) {
+                boardView = createBoard(board.centers);
+                stage.scene.add(boardView.group);
+            }
+            boardView.show(board, time);
+            hud({
+                phase: board.phase,
+                red: board.red,
+                blue: board.blue,
+                remaining: board.remaining,
+                winner: board.winner,
+                side: sideOf(sim.status.player),
+            });
+        }
+        lobby(Session.players.length);
+        stage.renderer.render(stage.scene, stage.camera);
+    });
+}
+
+// Only while developing: a two-page browser check reads and taps through this, and a build leaves it out.
+if (import.meta.env.DEV) {
+    const screenPoint = (x: number, y: number, z: number): { x: number; y: number } => {
+        const point = new THREE.Vector3(x, y, z).project(stage.camera);
+        const rect = canvas.getBoundingClientRect();
+        return {
+            x: rect.left + (point.x * 0.5 + 0.5) * rect.width,
+            y: rect.top + (-point.y * 0.5 + 0.5) * rect.height,
+        };
+    };
+    const onScreen = (i: number): { x: number; y: number } | null => {
+        const center = boardOf()?.centers[i];
+        if (!center) return null;
+        return screenPoint(center.x, TILE_HEIGHT, center.z);
+    };
+    (window as unknown as Record<string, unknown>).sabet = {
+        state: () => {
+            const board = boardOf();
+            if (!board) return null;
+            return {
+                phase: board.phase,
+                lit: board.lit,
+                tiles: Array.from(board.tiles),
+                red: board.red,
+                blue: board.blue,
+                remaining: board.remaining,
+                claims: board.claims,
+                winner: board.winner,
+            };
+        },
+        players: () => Session.players.length,
+        room: () => Session.room,
+        side: () => sideOf(sim.status.player),
+        onScreen,
+        screenPoint,
+        center: (i: number) => boardOf()?.centers[i] ?? null,
+    };
+}

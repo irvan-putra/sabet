@@ -1,0 +1,26 @@
+{
+  "name": "sabet",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Two players, one tap, sixteen tiles, sixty seconds.",
+  "engines": {
+    "node": ">=24.22.1"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && tsc",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@purrnet/cheetah": "0.53.0",
+    "@purrnet/three": "0.53.0",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@purrnet/vite": "0.53.0",
+    "@types/three": "0.187.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
+  }
+}
