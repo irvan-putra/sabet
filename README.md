@@ -3,15 +3,44 @@
 A one-tap two-player game for Build Club Jakarta: two people, one button each, and
 the game decides who won.
 
-It is being built. Nothing plays yet. This repository so far holds the name, the
-licence and the declaration; the first build is not here. What it will be: a
-three.js scene in the browser, with PurrNet's Cheetah netcode carrying the two
-players' taps.
+Sixteen tiles in a square, one lit at a time, and the first tap on the lit tile
+claims it. Sixty seconds, most tiles wins. It is a three.js scene in the browser,
+with PurrNet's Cheetah netcode carrying the two players' taps.
+
+It plays, on one machine or two. This is the first build: there is no sound, no
+score kept between rounds, and it has not been tried on a real phone yet.
 
 ## Running it
 
-There is nothing to run yet. When the first build lands, this section will name
-the commands it actually takes. Until then nothing here starts a server or a game.
+Needs Node 24.22.1 or newer. The first `npm run dev` also downloads Cheetah's
+compiler (about 70 MB) and builds the match to WebAssembly.
+
+```
+npm install
+npm run dev
+```
+
+Open the address it prints, usually http://localhost:5173.
+
+## Two players
+
+One player presses **Open a room** and reads out the six-character code. The other
+player opens the same address, types that code, and presses **Join**. Both machines
+then play the same round: the lit tile, the clock and the score are the match's, and
+each tap is ordered by when it was made rather than by when it arrived.
+
+Whoever opens the room runs the match, so their screen sees each tile light a moment
+before the other player's does. Two windows on one computer work the same way as two
+computers.
+
+`npm run build` builds the match and checks the types.
+
+## What it does not have yet
+
+- Sound, haptics, and a score that carries across rounds.
+- A way back into a match after a dropped connection, beyond opening a room again.
+- A run on a real phone. The board has been checked in a desktop browser at phone
+  size, in portrait and in landscape.
 
 ## Credits
 
