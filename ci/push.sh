@@ -35,7 +35,7 @@ if [ -n "$base" ]; then
 else
     # A branch the remote does not have yet: everything HEAD carries that no remote already does,
     # so a new branch is judged on the commits it actually adds rather than on the whole history.
-    commits=$(git rev-list --not --remotes HEAD)
+    commits=$(git rev-list HEAD --not --remotes)
 fi
 
 bad=""
