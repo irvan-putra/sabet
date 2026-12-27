@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { Session } from "@purrnet/cheetah";
 import { Simulation } from "@purrnet/three";
+import "./ui/shell.css";
 // Written by `npm run dev` and `npm run build`. Run one of them once before `tsc --noEmit` on a fresh checkout.
 import { game } from "./game/game.js";
 import { BLUE, EMPTY, RED, Sabet } from "./match/board.js";

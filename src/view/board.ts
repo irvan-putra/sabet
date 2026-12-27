@@ -13,8 +13,9 @@ const LIT_COLOR = 0xffd166;
 export interface BoardState {
     tiles: ArrayLike<number>;
     lit: number;
-    claims: number;
-    lastTile: number;
+    /** Counted claims, and the tile claimed last, for the flash. Optional: a board without a flash passes neither. */
+    claims?: number;
+    lastTile?: number;
 }
 
 export interface BoardView {
@@ -24,8 +25,14 @@ export interface BoardView {
     show(state: BoardState, time: number): void;
 }
 
-/** Builds one mesh per tile, at the places the match gave. */
-export function createBoard(centers: ArrayLike<{ x: number; y: number; z: number }>): BoardView {
+/** The tap race's colours: nobody, red, blue. A game with more sides passes its own. */
+const PALETTE = [EMPTY_COLOR, RED_COLOR, BLUE_COLOR];
+
+/** Builds one mesh per tile, at the places the match gave. `palette[owner]` colours a tile, owner 0 being nobody. */
+export function createBoard(
+    centers: ArrayLike<{ x: number; y: number; z: number }>,
+    palette: number[] = PALETTE,
+): BoardView {
     const group = new THREE.Group();
     const geometry = new THREE.BoxGeometry(TILE_SIZE, TILE_HEIGHT, TILE_SIZE);
     const tiles: THREE.Mesh[] = [];
@@ -46,8 +53,8 @@ export function createBoard(centers: ArrayLike<{ x: number; y: number; z: number
     let popAt = -100;
 
     function show(state: BoardState, time: number): void {
-        if (state.claims !== seenClaims) {
-            seenClaims = state.claims;
+        if ((state.claims ?? 0) !== seenClaims) {
+            seenClaims = state.claims ?? 0;
             popAt = time;
         }
         const pulse = 0.5 + 0.5 * Math.sin(time * 7);
@@ -56,7 +63,7 @@ export function createBoard(centers: ArrayLike<{ x: number; y: number; z: number
             const material = tile.material as THREE.MeshStandardMaterial;
             const owner = state.tiles[i] ?? EMPTY;
             const lit = i === state.lit;
-            material.color.setHex(owner === RED ? RED_COLOR : owner === BLUE ? BLUE_COLOR : EMPTY_COLOR);
+            material.color.setHex(palette[owner] ?? EMPTY_COLOR);
             if (lit) {
                 material.emissive.setHex(LIT_COLOR);
                 material.emissiveIntensity = 0.45 + 0.6 * pulse;

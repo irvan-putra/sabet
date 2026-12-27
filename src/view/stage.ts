@@ -12,7 +12,7 @@ export interface Stage {
 }
 
 /** Builds the renderer, the scene and a three-quarter camera that sees the whole board. */
-export function createStage(canvas: HTMLCanvasElement): Stage {
+export function createStage(canvas: HTMLCanvasElement, pull = 1): Stage {
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
@@ -23,7 +23,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
 
     // Three-quarter view: high enough to read all sixteen tiles, low enough that they have sides and a near and far row.
     const camera = new THREE.PerspectiveCamera(24, 1, 0.1, 80);
-    camera.position.set(0, BOARD_SPAN * 2.74, BOARD_SPAN * 2.0);
+    camera.position.set(0, BOARD_SPAN * 2.74 * pull, BOARD_SPAN * 2.0 * pull);
     camera.lookAt(0, -0.35, 0);
 
     scene.add(new THREE.HemisphereLight("#cfe0ff", "#0a0d11", 1.4));
