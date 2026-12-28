@@ -13,7 +13,9 @@ const STYLE = `
 #hud .you { font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: ${DIM}; }
 #hud .clock { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 2.4em; text-align: center; color: ${INK}; background: ${PLATE}; border: 2px solid ${LINE}; border-radius: 14px; padding: 2px 10px; }
 #hud .clock.low { color: ${MUZZLE}; border-color: ${WARM}; }
-#hud .hint { position: absolute; left: 0; right: 0; top: 66px; text-align: center; font-size: 13px; letter-spacing: .04em; color: ${DIM}; transition: opacity .3s; }
+/* The hint sits under the board rather than over its top edge: the board's own margin there is empty in both
+   orientations, because the frame is square, and the score row already owns the space above it. */
+#hud .hint { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; font-size: 13px; letter-spacing: .04em; color: ${DIM}; transition: opacity .3s; }
 #hud .card { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: rgba(20, 16, 13, .88); }
 #hud .card.on { display: flex; }
 #hud .card .face { animation: hud-bob 2.4s ease-in-out infinite; }
