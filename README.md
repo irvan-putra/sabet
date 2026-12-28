@@ -4,7 +4,7 @@ A one-tap two-player game for Build Club Jakarta: two people, one button each, a
 the game decides who won.
 
 Sixteen tiles in a square, one lit at a time, and the first tap on the lit tile
-claims it. Sixty seconds, most tiles wins. It is a three.js scene in the browser,
+claims it. Thirty seconds, most tiles wins. It is a three.js scene in the browser,
 with PurrNet's Cheetah netcode carrying the two players' taps.
 
 It plays, on one machine or two. This is the first build: there is no sound, no

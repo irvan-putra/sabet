@@ -31,7 +31,7 @@ const WAITING = 0;
 const PLAYING = 1;
 /** The round is over, and the score settled it. */
 const OVER = 2;
-/** Sixty seconds ended level: the next tile claimed decides the round. */
+/** A round that ended level: the next tile claimed decides it. */
 const SUDDEN = 3;
 
 /** The board and the round: one entity holds both. */
@@ -112,7 +112,7 @@ export class Sabet extends Simulated {
         if (Sabet.blueSeat === e.player) Sabet.blueSeat = noPlayer;
     }
 
-    /** One tick of the round: the clock, the light, and the end of the sixty seconds. */
+    /** One tick of the round: the clock, the light, and the end of the round. */
     /** Both seats taken, by a player or by a bot. */
     seated(): boolean {
         const red = Sabet.redSeat !== noPlayer || Sabet.botRed >= 0;

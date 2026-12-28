@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Two players, one tap, sixteen tiles, sixty seconds.",
+  "description": "Two players, one tap, sixteen tiles, thirty seconds.",
   "engines": {
     "node": ">=24.22.1"
   },

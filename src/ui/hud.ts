@@ -63,7 +63,7 @@ export function mountHud(frame: HTMLElement, onAgain: () => void, onPlayBot: () 
     hud.innerHTML = `
         <div class="top">
             <div class="side left"><span class="dot" style="background:${FUR}"></span><span class="score" data-red>0</span><span class="you" data-red-you></span></div>
-            <div class="clock" data-clock>60</div>
+            <div class="clock" data-clock>30</div>
             <div class="side right"><span class="you" data-blue-you></span><span class="score" data-blue>0</span><span class="dot" style="background:${CREAM}"></span></div>
         </div>
         <div class="race" data-race><i class="red" data-race-red style="width:50%"></i><i class="blue" data-race-blue style="width:50%"></i><i class="mid"></i></div>

@@ -51,7 +51,7 @@ type Mode = "alone" | "opening" | "hosting" | "joining" | "joined";
 /** Shows the room panel until two players are in the match. `update` is called each frame with how many are in. */
 /** What the lobby says the game is. The tap race's line is the default; a page with a different game passes its own. */
 export const TAP_RACE_LINE =
-    "Two players, one tap. Sixty seconds, and the most tiles wins. A tile is one of these faces: it opens its eyes when it lights.";
+    "Two players, one tap. Thirty seconds, and the most tiles wins. A tile is one of these faces: it opens its eyes when it lights.";
 
 export function mountLobby(
     frame: HTMLElement,

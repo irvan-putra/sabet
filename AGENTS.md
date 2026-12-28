@@ -1,6 +1,6 @@
 # sabet
 
-A two-player tap game: sixteen tiles, one lit at a time, whoever taps it first claims it. Sixty seconds, most tiles wins.
+A two-player tap game: sixteen tiles, one lit at a time, whoever taps it first claims it. Thirty seconds, most tiles wins.
 The match runs the same on both machines, with prediction and rollback, so nothing is synced by hand.
 
 ## Docs
