@@ -39,6 +39,12 @@ export class Sabet extends Simulated {
     centers: Vec3[] = [];
     /** The lit tile, or -1 while none is. */
     lit: i32 = -1;
+    /**
+     * The tile the light was on last, claimed or timed out, so the next one is never the same tile. Kept apart from
+     * `lit` because a claim clears `lit` before the next light is chosen, and the tile that was just taken is exactly
+     * the one that must not come straight back.
+     */
+    lastLit: i32 = -1;
     /** Seconds left in the round. */
     remaining: f32 = ROUND_SECONDS;
     /** WAITING, PLAYING, OVER or SUDDEN. */
@@ -90,6 +96,7 @@ export class Sabet extends Simulated {
             if (this.phase !== WAITING) {
                 this.phase = WAITING;
                 this.lit = -1;
+                this.lastLit = -1;
                 this.remaining = ROUND_SECONDS;
             }
             return;
@@ -126,6 +133,7 @@ export class Sabet extends Simulated {
         if (tile !== this.lit) return;
         this.tiles[tile] = e.player === Sabet.redSeat ? RED : BLUE;
         this.lastTile = tile;
+        this.lastLit = tile;
         this.claims += 1;
         this.count();
         this.lit = -1;
@@ -189,6 +197,7 @@ export class Sabet extends Simulated {
         this.clock = 0;
         this.nextAt = 0;
         this.lit = -1;
+        this.lastLit = -1;
         this.remaining = ROUND_SECONDS;
         this.phase = PLAYING;
     }
@@ -204,11 +213,16 @@ export class Sabet extends Simulated {
         else this.winner = EMPTY;
     }
 
-    /** Lights a tile that is not the one already lit, so the same tile never lights twice running. */
+    /**
+     * Lights a tile that is not the one the light was on last, so the same tile never lights twice running: not after
+     * its window runs out, and not after it was claimed, which is the case the old guard against `lit` missed because
+     * a claim had already cleared it.
+     */
     lightNext() {
-        let next = Math.floor(Math.random() * (TILES * TILES));
-        if (next === this.lit) next += 1;
+        let next: i32 = Math.floor(Math.random() * (TILES * TILES));
+        if (next === this.lastLit) next += 1;
         if (next >= TILES * TILES) next = 0;
+        this.lastLit = next;
         this.lit = next;
         this.nextAt = this.clock + this.litWindow();
     }
