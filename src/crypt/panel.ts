@@ -13,8 +13,8 @@ const STYLE = `
 #panel .bar b { font-size: 20px; font-variant-numeric: tabular-nums; color: ${INK}; }
 #panel .bar span { display: block; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: ${DIM}; }
 #panel .seat { text-align: right; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; color: ${DIM}; }
-#panel .monsters { position: absolute; left: 0; right: 0; bottom: 64px; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; padding: 0 12px; }
-#panel .monster { display: flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; background: ${PLATE}; border: 2px solid ${LINE}; font-size: 12px; color: ${INK}; }
+#panel .monsters { position: absolute; left: 0; right: 0; bottom: 60px; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; padding: 0 12px; }
+#panel .monster { display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: ${PLATE}; border: 2px solid ${LINE}; font-size: 12px; color: ${INK}; }
 #panel .monster b { font-size: 15px; font-variant-numeric: tabular-nums; color: ${MUZZLE}; }
 #panel .monster.carried { opacity: .6; }
 #panel .hand { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 8px; padding: 0 12px; }

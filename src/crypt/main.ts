@@ -17,8 +17,9 @@ import { Crypt } from "./room.js";
 const canvas = document.querySelector<HTMLCanvasElement>("#game")!;
 const frame = document.querySelector<HTMLElement>("#frame")!;
 
-// A little further back than the tap race: the room has a score row above the board and the hand below it.
-const stage = createStage(canvas, 1.16);
+// A little further back than the tap race: the room has a score row above the board, and a row of monsters and the
+// hand below it, and the monsters' chips need a gap of their own between the plate and the hand.
+const stage = createStage(canvas, 1.26);
 
 // Player-hosted, as the tap race is: whoever opens the room runs it, and the others join with the code.
 const sim = await Simulation.load(game, { scene: stage.scene, canvas, hosting: "player-hosted" });
