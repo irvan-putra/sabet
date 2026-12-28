@@ -52,7 +52,13 @@ const panel = mountPanel(
     () => roomOf()?.armLock(),
     () => roomOf()?.newRun(),
 );
-const lobby = mountLobby(frame);
+// The room is not the tap race, and its first screen must not describe one. One player runs it and spends the hand;
+// everyone else is a monster taking what is lit; the number under the plate is the most tiles they may take and still
+// lose the room.
+const lobby = mountLobby(
+    frame,
+    "One player runs the room and spends the hand; everyone else is a monster, taking what is lit. The number under the plate is the most tiles the monsters can take before the room beats them.",
+);
 
 // A tap is a command: one press, and where on the tiles it landed. The room decides what it did.
 const pointer = new THREE.Vector2();

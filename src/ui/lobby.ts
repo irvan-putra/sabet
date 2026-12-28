@@ -27,7 +27,11 @@ const STYLE = `
 type Mode = "alone" | "opening" | "hosting" | "joining" | "joined";
 
 /** Shows the room panel until two players are in the match. `update` is called each frame with how many are in. */
-export function mountLobby(frame: HTMLElement): (players: number) => void {
+/** What the lobby says the game is. The tap race's line is the default; a page with a different game passes its own. */
+export const TAP_RACE_LINE =
+    "Two players, one tap. Sixty seconds, and the most tiles wins. A tile is one of these faces: it opens its eyes when it lights.";
+
+export function mountLobby(frame: HTMLElement, line: string = TAP_RACE_LINE): (players: number) => void {
     const style = document.createElement("style");
     style.textContent = STYLE;
     const box = document.createElement("div");
@@ -35,7 +39,7 @@ export function mountLobby(frame: HTMLElement): (players: number) => void {
     box.innerHTML = `
         <div class="pet">${faceSvg(88, "calm")}</div>
         <h1>sabet</h1>
-        <p>Two players, one tap. Sixty seconds, and the most tiles wins. A tile is one of these faces: it opens its eyes when it lights.</p>
+        <p>${line}</p>
         <div class="row" data-open-row><button type="button" data-open>Open a room</button></div>
         <div class="or">or</div>
         <div class="row"><input data-code placeholder="ROOM CODE" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" /><button type="button" class="ghost" data-join>Join</button></div>
