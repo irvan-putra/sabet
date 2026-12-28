@@ -14,7 +14,7 @@ import {
     type PlayerID,
     type Sender,
 } from "@purrnet/cheetah";
-import { ROUND_SECONDS, TAP_RADIUS, TILES, TILE_GAP, TILE_SIZE } from "./layout.js";
+import { ROUND_SECONDS, SUDDEN_SECONDS, TAP_RADIUS, TILES, TILE_GAP, TILE_SIZE } from "./layout.js";
 import { Tapped } from "./tap.js";
 import { EASY_MISS, EASY_REACTION, FEINTER, HARD_MISS, HARD_REACTION, NORMAL_MISS, NORMAL_REACTION, RUSHER, WAITER } from "./bot.js";
 
@@ -75,6 +75,8 @@ export class Sabet extends Simulated {
     /** How many tiles have been claimed, and which one last, so the page can flash it. */
     claims: i32 = 0;
     lastTile: i32 = -1;
+    /** Seconds left to decide a round that ended level, before it is called a draw. */
+    sudden: f32 = SUDDEN_SECONDS;
     /** The round's own clock, in seconds, and the moment the lit tile gives up. */
     clock: f32 = 0;
     nextAt: f32 = 0;
@@ -155,10 +157,21 @@ export class Sabet extends Simulated {
                 this.remaining = 0;
                 if (this.red === this.blue) {
                     this.phase = SUDDEN;
+                    this.sudden = SUDDEN_SECONDS;
                 } else {
                     this.finish();
                     return;
                 }
+            }
+        } else {
+            // Sudden death has a limit of its own: run it out level and the round ends as a draw instead of waiting
+            // for a tap that may never come.
+            this.sudden -= Match.deltaTime;
+            if (this.sudden < 0) this.sudden = 0;
+            this.remaining = this.sudden;
+            if (this.sudden <= 0) {
+                this.finish();
+                return;
             }
         }
         // The light moves on when the tile is claimed (which clears it) or when its window runs out.
@@ -338,6 +351,7 @@ export class Sabet extends Simulated {
         this.lit = -1;
         this.lastLit = -1;
         this.remaining = ROUND_SECONDS;
+        this.sudden = SUDDEN_SECONDS;
         this.countdown = 3;
         this.phase = COUNTING;
     }

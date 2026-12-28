@@ -179,7 +179,7 @@ export function mountHud(frame: HTMLElement, onAgain: () => void, onPlayBot: () 
             state.phase === 4
                 ? "Get ready"
                 : state.phase === 3
-                ? "Sudden death: the next tile decides"
+                ? "Sudden death: next tile decides, or a draw at 0"
                 : state.phase === 1
                   ? "Tap the lit tile"
                   : "";
