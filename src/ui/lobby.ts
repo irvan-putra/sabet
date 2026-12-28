@@ -1,22 +1,27 @@
 // The way two people get into one room: one opens it and reads out a code, the other types it in. It also takes the
 // invite link, which joins while the page loads.
 import { Session } from "@purrnet/cheetah";
+import { DIM, INK, LINE, MUZZLE, PLATE, WARM, faceSvg } from "../view/munyuk.js";
 
 const STYLE = `
-#lobby { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; background: rgba(9, 12, 16, .93); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: #e8edf2; }
+#lobby { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; background: rgba(20, 16, 13, .94); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: ${INK}; }
 #lobby.on { display: flex; }
 #lobby [hidden] { display: none !important; }
-#lobby h1 { margin: 0; font-size: 30px; letter-spacing: -0.6px; font-weight: 700; }
-#lobby p { margin: 0; max-width: 22em; opacity: .7; }
+#lobby .pet { animation: lobby-bob 2.6s ease-in-out infinite; }
+@keyframes lobby-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+#lobby h1 { margin: 0; font-size: 30px; letter-spacing: -0.6px; font-weight: 700; color: ${INK}; }
+#lobby p { margin: 0; max-width: 22em; color: ${DIM}; }
 #lobby .row { display: flex; gap: 8px; width: min(100%, 300px); }
-#lobby button { font: inherit; font-weight: 600; padding: 11px 16px; border: 0; border-radius: 10px; background: #ffd166; color: #101418; cursor: pointer; flex: 1 1 auto; }
-#lobby button.ghost { background: #232b36; color: #e8edf2; }
+#lobby button { font: inherit; font-weight: 700; padding: 12px 16px; border: 0; border-radius: 16px; background: ${WARM}; color: #1c1612; cursor: pointer; flex: 1 1 auto; }
+#lobby button.ghost { background: ${PLATE}; color: ${INK}; border: 2px solid ${LINE}; }
 #lobby button:disabled { opacity: .55; cursor: default; }
 #lobby button:active:not(:disabled) { transform: scale(.98); }
-#lobby input { font: inherit; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; text-align: center; padding: 11px 12px; width: 100%; min-width: 0; border: 1px solid #2d3743; border-radius: 10px; background: #131920; color: #e8edf2; }
-#lobby .code { font-size: 34px; font-weight: 700; letter-spacing: .3em; padding: 6px 0 6px .3em; color: #ffd166; }
-#lobby .said { min-height: 1.4em; font-size: 13px; opacity: .75; }
-#lobby .or { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; opacity: .45; }
+#lobby input { font: inherit; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; text-align: center; padding: 12px; width: 100%; min-width: 0; border: 2px solid ${LINE}; border-radius: 14px; background: ${PLATE}; color: ${INK}; }
+#lobby input::placeholder { color: ${DIM}; letter-spacing: .18em; }
+#lobby input:focus { outline: none; border-color: ${WARM}; }
+#lobby .code { font-size: 34px; font-weight: 700; letter-spacing: .3em; padding: 4px 0 4px .3em; color: ${MUZZLE}; }
+#lobby .said { min-height: 1.4em; font-size: 13px; color: ${DIM}; }
+#lobby .or { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: ${DIM}; opacity: .7; }
 `;
 
 type Mode = "alone" | "opening" | "hosting" | "joining" | "joined";
@@ -28,8 +33,9 @@ export function mountLobby(frame: HTMLElement): (players: number) => void {
     const box = document.createElement("div");
     box.id = "lobby";
     box.innerHTML = `
+        <div class="pet">${faceSvg(88, "calm")}</div>
         <h1>sabet</h1>
-        <p>Two players, one tap. Sixty seconds, and the most tiles wins.</p>
+        <p>Two players, one tap. Sixty seconds, and the most tiles wins. A tile is one of these faces: it opens its eyes when it lights.</p>
         <div class="row" data-open-row><button type="button" data-open>Open a room</button></div>
         <div class="or">or</div>
         <div class="row"><input data-code placeholder="ROOM CODE" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" /><button type="button" class="ghost" data-join>Join</button></div>

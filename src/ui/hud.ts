@@ -1,23 +1,26 @@
 // The score, the clock and the end of a round. Plain DOM over the square frame; it draws the match's numbers, nothing
 // of its own.
 import { BLUE, EMPTY, RED } from "../match/board.js";
+import { CREAM, DIM, FUR, INK, LINE, MUZZLE, PLATE, SIDE_NAMES, WARM, faceSvg } from "../view/munyuk.js";
 
 const STYLE = `
-#hud { position: absolute; inset: 0; pointer-events: none; font: 14px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; color: #e8edf2; }
+#hud { position: absolute; inset: 0; pointer-events: none; font: 14px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; color: ${INK}; }
 #hud .top { position: absolute; top: 0; left: 0; right: 0; transition: opacity .2s; display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 8px; padding: 14px 16px; }
-#hud .side { display: flex; align-items: baseline; gap: 7px; }
+#hud .side { display: flex; align-items: center; gap: 8px; }
 #hud .side.right { justify-content: flex-end; }
-#hud .dot { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; transform: translateY(-1px); }
-#hud .score { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.5px; }
-#hud .you { font-size: 11px; letter-spacing: .09em; text-transform: uppercase; opacity: .55; }
-#hud .clock { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; opacity: .85; min-width: 2.4em; text-align: center; }
-#hud .clock.low { color: #ffd166; opacity: 1; }
-#hud .hint { position: absolute; left: 0; right: 0; top: 62px; text-align: center; font-size: 13px; letter-spacing: .04em; opacity: .6; transition: opacity .3s; }
-#hud .card { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: rgba(9, 12, 16, .58); }
+#hud .dot { width: 20px; height: 20px; border-radius: 50%; flex: 0 0 auto; border: 2px solid ${LINE}; }
+#hud .score { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.5px; color: ${INK}; }
+#hud .you { font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: ${DIM}; }
+#hud .clock { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 2.4em; text-align: center; color: ${INK}; background: ${PLATE}; border: 2px solid ${LINE}; border-radius: 14px; padding: 2px 10px; }
+#hud .clock.low { color: ${MUZZLE}; border-color: ${WARM}; }
+#hud .hint { position: absolute; left: 0; right: 0; top: 66px; text-align: center; font-size: 13px; letter-spacing: .04em; color: ${DIM}; transition: opacity .3s; }
+#hud .card { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: rgba(20, 16, 13, .88); }
 #hud .card.on { display: flex; }
-#hud .card .what { font-size: 30px; font-weight: 700; letter-spacing: -0.5px; }
-#hud .card .line { font-size: 16px; opacity: .8; font-variant-numeric: tabular-nums; }
-#hud .card button { pointer-events: auto; margin-top: 12px; font: inherit; font-weight: 600; padding: 12px 22px; border: 0; border-radius: 10px; background: #ffd166; color: #101418; cursor: pointer; }
+#hud .card .face { animation: hud-bob 2.4s ease-in-out infinite; }
+@keyframes hud-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+#hud .card .what { font-size: 30px; font-weight: 700; letter-spacing: -0.5px; color: ${INK}; }
+#hud .card .line { font-size: 16px; color: ${DIM}; font-variant-numeric: tabular-nums; }
+#hud .card button { pointer-events: auto; margin-top: 12px; font: inherit; font-weight: 700; padding: 12px 24px; border: 0; border-radius: 16px; background: ${WARM}; color: #1c1612; cursor: pointer; }
 #hud .card button:active { transform: scale(.97); }
 `;
 
@@ -39,12 +42,13 @@ export function mountHud(frame: HTMLElement, onAgain: () => void): (state: HudSt
     hud.id = "hud";
     hud.innerHTML = `
         <div class="top">
-            <div class="side left"><span class="dot" style="background:#e0524a"></span><span class="score" data-red>0</span><span class="you" data-red-you></span></div>
+            <div class="side left"><span class="dot" style="background:${FUR}"></span><span class="score" data-red>0</span><span class="you" data-red-you></span></div>
             <div class="clock" data-clock>60</div>
-            <div class="side right"><span class="you" data-blue-you></span><span class="score" data-blue>0</span><span class="dot" style="background:#4a8ce0"></span></div>
+            <div class="side right"><span class="you" data-blue-you></span><span class="score" data-blue>0</span><span class="dot" style="background:${CREAM}"></span></div>
         </div>
         <div class="hint" data-hint></div>
         <div class="card" data-card>
+            <div class="face" data-face></div>
             <div class="what" data-what></div>
             <div class="line" data-line></div>
             <button type="button" data-again>Play again</button>
@@ -60,6 +64,7 @@ export function mountHud(frame: HTMLElement, onAgain: () => void): (state: HudSt
     const line = hud.querySelector<HTMLElement>("[data-line]")!;
     const redYou = hud.querySelector<HTMLElement>("[data-red-you]")!;
     const blueYou = hud.querySelector<HTMLElement>("[data-blue-you]")!;
+    const face = hud.querySelector<HTMLElement>("[data-face]")!;
     const again = hud.querySelector<HTMLButtonElement>("[data-again]")!;
     again.addEventListener("click", () => {
         again.blur();
@@ -99,9 +104,12 @@ export function mountHud(frame: HTMLElement, onAgain: () => void): (state: HudSt
             const over = state.phase === 2;
             card.classList.toggle("on", over);
             if (over) {
+                const winner = SIDE_NAMES[state.winner] ?? "";
+                const mine = state.side !== EMPTY && state.winner === state.side;
                 if (state.winner === EMPTY) what.textContent = "A draw";
-                else if (state.side === EMPTY) what.textContent = state.winner === RED ? "Red won" : "Blue won";
-                else what.textContent = state.winner === state.side ? "You won" : "You lost";
+                else if (state.side === EMPTY) what.textContent = `${winner} won`;
+                else what.textContent = mine ? "You won" : "You lost";
+                face.innerHTML = faceSvg(72, state.winner === EMPTY ? "calm" : mine ? "happy" : "sad");
                 line.textContent = `${state.red} – ${state.blue}`;
             }
         }

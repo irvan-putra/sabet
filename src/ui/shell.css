@@ -1,4 +1,4 @@
-html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0e12; color: #e8edf2; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #14100d; color: #e8dcc8; }
 body { font: 14px system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-text-size-adjust: 100%; }
 #stage { position: fixed; inset: 0; display: grid; place-items: center; }
 /* One square, the shorter side of the screen, in portrait and in landscape alike. */
