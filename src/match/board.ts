@@ -16,7 +16,7 @@ import {
 } from "@purrnet/cheetah";
 import { ROUND_SECONDS, TAP_RADIUS, TILES, TILE_GAP, TILE_SIZE } from "./layout.js";
 import { Tapped } from "./tap.js";
-import { FEINTER, RUSHER, WAITER } from "./bot.js";
+import { EASY_MISS, EASY_REACTION, FEINTER, HARD_MISS, HARD_REACTION, NORMAL_MISS, NORMAL_REACTION, RUSHER, WAITER } from "./bot.js";
 
 /** Who owns a tile: nobody, the red player, the blue player. */
 export const EMPTY = 0;
@@ -212,8 +212,8 @@ export class Sabet extends Simulated {
             // The feinter comes out fast on every fourth tile and otherwise hangs back.
             if (style === FEINTER) {
                 if (this.claims % 4 === 0) {
-                    reaction = 0.22;
-                    miss = 0.4;
+                    reaction = 0.2;
+                    miss = 0.15;
                 } else {
                     reaction = 0.6;
                     miss = 0.04;
@@ -239,18 +239,18 @@ export class Sabet extends Simulated {
 
     /** How long a style waits after a tile lights. */
     reactionFor(style: i32): f32 {
-        if (style === RUSHER) return 0.24;
-        if (style === WAITER) return 0.58;
+        if (style === RUSHER) return HARD_REACTION;
+        if (style === WAITER) return EASY_REACTION;
         if (style === FEINTER) return 0.3;
-        return 0.36;
+        return NORMAL_REACTION;
     }
 
     /** The share of tiles a style lets go by. */
     missFor(style: i32): f32 {
-        if (style === RUSHER) return 0.28;
-        if (style === WAITER) return 0.05;
+        if (style === RUSHER) return HARD_MISS;
+        if (style === WAITER) return EASY_MISS;
         if (style === FEINTER) return 0.15;
-        return 0.16;
+        return NORMAL_MISS;
     }
 
     /** Starts a solo round against the bot. The player takes red and the bot blue. */
