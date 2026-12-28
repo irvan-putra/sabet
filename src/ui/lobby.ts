@@ -4,7 +4,7 @@ import { Session } from "@purrnet/cheetah";
 import { DIM, INK, LINE, MUZZLE, PLATE, WARM, faceSvg } from "../view/munyuk.js";
 
 const STYLE = `
-#lobby { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; background: rgba(20, 16, 13, .94); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: ${INK}; }
+#lobby { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: safe center; gap: 10px; padding: 14px 18px; text-align: center; overflow-y: auto; overscroll-behavior: contain; background: rgba(20, 16, 13, .94); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: ${INK}; }
 #lobby.on { display: flex; }
 #lobby [hidden] { display: none !important; }
 #lobby .pet { animation: lobby-bob 2.6s ease-in-out infinite; }
@@ -22,6 +22,26 @@ const STYLE = `
 #lobby .code { font-size: 34px; font-weight: 700; letter-spacing: .3em; padding: 4px 0 4px .3em; color: ${MUZZLE}; }
 #lobby .said { min-height: 1.4em; font-size: 13px; color: ${DIM}; }
 #lobby .or { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: ${DIM}; opacity: .7; }
+#lobby .pet svg { width: 64px; height: 64px; }
+/* The frame is a square of the shorter side, so a phone in landscape gives the room screen very little height. Everything
+   shrinks to fit before anything scrolls. */
+@container (max-height: 430px) {
+  #lobby { gap: 5px; padding: 8px 14px; }
+  #lobby .pet svg { width: 38px; height: 38px; }
+  #lobby h1 { font-size: 20px; }
+  #lobby p { font-size: 11px; line-height: 1.3; }
+  #lobby .code { font-size: 24px; }
+  #lobby button, #lobby input { padding: 8px 10px; }
+  #lobby .said { font-size: 12px; }
+}
+@container (max-height: 560px) {
+  #lobby { gap: 6px; padding: 10px 16px; }
+  #lobby .pet svg { width: 44px; height: 44px; }
+  #lobby h1 { font-size: 22px; }
+  #lobby p { font-size: 12px; }
+  #lobby .code { font-size: 26px; }
+  #lobby button, #lobby input { padding: 9px 12px; }
+}
 `;
 
 type Mode = "alone" | "opening" | "hosting" | "joining" | "joined";
