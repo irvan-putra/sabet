@@ -1,7 +1,5 @@
-// munyuk's visual language, borrowed for this game's surfaces: the warm ground, the four fur tones, the round shapes
-// and the two ways a face is built - a closed line, or a round eye with a white catchlight. The colours are the ones
-// tools/make_spritesheet.py in github.com/irvan-putra/munyuk draws the monkey with, so a tile here is the same brown as
-// its fur and the same cream as its face.
+// Sabet's own visual language: a stone spirit with chipped edges, carved notches for eyes and a crack across its face.
+// The colours are the game's warm palette; nothing here comes from another game's character.
 import * as THREE from "three";
 import { EMPTY, RED, BLUE } from "../match/board.js";
 
@@ -13,18 +11,26 @@ export const DIM = "#a89478";
 export const WARM = "#c98a4b";
 export const FUR = "#7a5238";
 export const FUR_DARK = "#5c3c28";
-export const FACE = "#e2c4a0";
+export const FACE = "#8a6a4f";
 /** The belly tone: the second side wears it, a shade under the face so the lit tile stays the brightest thing. */
 export const CREAM = "#ceaa84";
-export const MUZZLE = "#f0d8b8";
+export const MUZZLE = "#ffd9a0";
 export const EYE_INK = "#1c1612";
 
-/** The two sides, by the fur they wear: one brown, one cream. Owner numbers stay the match's RED and BLUE. */
+/** The two sides, by the stone they wear: one brown, one cream. Owner numbers stay the match's RED and BLUE. */
 export const SIDE_COLOURS: Record<number, string> = { [RED]: FUR, [BLUE]: CREAM };
 export const SIDE_NAMES: Record<number, string> = { [RED]: "Brown", [BLUE]: "Cream" };
 export const UNCLAIMED = "#3a2e24";
 
-/** A rounded box: the monkey's shapes have no corners, so neither does a tile. */
+/** The stone's outline, in the 130 units the HTML faces are drawn in: chipped, wider at the base, no two sides alike. */
+const STONE = "M20 56 L28 30 L54 17 L88 22 L112 40 L118 72 L104 106 L72 119 L38 110 L19 86 Z";
+/** The crack, which is the first thing that lights: it runs across the face under the eyes. */
+const CRACK = "M26 78 L48 72 L66 80 L88 70 L108 74";
+/** The same outline in the 256 units the tile texture is drawn in. */
+const STONE_256 =
+    "M39 110 L55 59 L106 33 L173 43 L220 79 L232 142 L205 209 L142 234 L75 217 L37 169 Z";
+
+/** A rounded box: the stone's shapes have no sharp corners, so neither does a tile. */
 export function roundedBox(width: number, height: number, depth: number, radius: number): THREE.ExtrudeGeometry {
     const shape = new THREE.Shape();
     const x = -width / 2;
@@ -47,8 +53,6 @@ export function roundedBox(width: number, height: number, depth: number, radius:
         bevelSegments: 3,
         curveSegments: 8,
     });
-    // The shape lies in XY and extrudes along +Z; turn it so the extrusion points up, then drop it so its base sits
-    // on y = 0 whatever the bevel added.
     geometry.rotateX(-Math.PI / 2);
     geometry.computeBoundingBox();
     geometry.translate(0, -(geometry.boundingBox?.min.y ?? 0), 0);
@@ -62,7 +66,10 @@ export type FaceState = "asleep" | "awake" | "claimed";
 const FACE_SIZE = 256;
 const textures = new Map<FaceState, THREE.CanvasTexture>();
 
-/** One face, drawn the way the monkey is drawn: an ink line for a shut eye, an ink circle with a white dot for an open one. */
+/**
+ * One face, drawn on the tile: carved notches for shut eyes, a warm glow for open ones, and the crack, which is the
+ * thing that lights first. Same construction in the tiles and in the HTML faces, so a tile and the title agree.
+ */
 export function faceTexture(state: FaceState): THREE.CanvasTexture {
     const cached = textures.get(state);
     if (cached) return cached;
@@ -74,8 +81,17 @@ export function faceTexture(state: FaceState): THREE.CanvasTexture {
     d.lineCap = "round";
     d.lineJoin = "round";
 
+    // The stone itself, inlaid into the tile so the thing on the tile is Sabet and not a face on a square: the tile's
+    // own colour still says who owns it, the stone sits a shade darker inside it.
+    const stone = new Path2D(STONE_256);
+    d.fillStyle = "rgba(28, 22, 18, 0.26)";
+    d.fill(stone);
+    d.strokeStyle = state === "awake" ? "rgba(255, 243, 214, 0.55)" : "rgba(28, 22, 18, 0.42)";
+    d.lineWidth = 7;
+    d.stroke(stone);
+
     if (state === "asleep") {
-        // The blink frame: two short lines, dimmed, so a tile that is not lit reads as one that is not looking.
+        // Carved notches, dimmed, so a tile that is not lit reads as one that is not looking.
         d.globalAlpha = 0.75;
         d.strokeStyle = EYE_INK;
         d.lineWidth = 14;
@@ -86,32 +102,36 @@ export function faceTexture(state: FaceState): THREE.CanvasTexture {
         d.lineTo(190, 112);
         d.stroke();
     } else if (state === "awake") {
-        // Open eyes with the catchlight, and the muzzle with its nose and smile, as the sprite has them.
+        // The crack lights first, then the eyes open with a warm catchlight.
+        d.strokeStyle = MUZZLE;
+        d.lineWidth = 9;
+        d.globalAlpha = 0.95;
+        d.beginPath();
+        d.moveTo(50, 154);
+        d.lineTo(94, 142);
+        d.lineTo(130, 158);
+        d.lineTo(174, 138);
+        d.lineTo(212, 146);
+        d.stroke();
+        d.globalAlpha = 1;
         for (const cx of [86, 170]) {
+            d.fillStyle = "#fff3d6";
+            d.beginPath();
+            d.ellipse(cx, 104, 28, 30, 0, 0, Math.PI * 2);
+            d.fill();
             d.fillStyle = EYE_INK;
             d.beginPath();
-            d.ellipse(cx, 104, 26, 28, 0, 0, Math.PI * 2);
-            d.fill();
-            d.fillStyle = "#ffffff";
-            d.beginPath();
-            d.ellipse(cx - 7, 96, 9, 9, 0, 0, Math.PI * 2);
+            d.ellipse(cx, 108, 13, 14, 0, 0, Math.PI * 2);
             d.fill();
         }
-        d.fillStyle = MUZZLE;
-        d.beginPath();
-        d.ellipse(128, 172, 46, 32, 0, 0, Math.PI * 2);
-        d.fill();
-        d.fillStyle = EYE_INK;
-        d.beginPath();
-        d.ellipse(128, 162, 12, 9, 0, 0, Math.PI * 2);
-        d.fill();
         d.strokeStyle = EYE_INK;
-        d.lineWidth = 8;
+        d.lineWidth = 10;
         d.beginPath();
-        d.arc(128, 172, 26, Math.PI * 0.18, Math.PI * 0.82);
+        d.moveTo(104, 176);
+        d.quadraticCurveTo(128, 190, 152, 176);
         d.stroke();
     } else {
-        // Claimed: the same eyes shut the happy way, and a wide smile.
+        // Claimed: the same eyes shut the happy way, and the crack still warm.
         d.strokeStyle = EYE_INK;
         d.lineWidth = 13;
         for (const cx of [86, 170]) {
@@ -134,35 +154,27 @@ export function faceTexture(state: FaceState): THREE.CanvasTexture {
 
 export type Mood = "calm" | "happy" | "sad";
 
-/**
- * The monkey's head as inline SVG, for the screens that are made of HTML rather than tiles. Same construction as the
- * sprite: ears behind the head, a face inside the fur, round eyes with a catchlight, a muzzle with a nose and a smile.
- */
+/** Sabet's face as inline SVG, for the screens that are made of HTML rather than tiles. */
 export function faceSvg(size: number, mood: Mood = "calm"): string {
     const eyes =
         mood === "sad"
-            ? `<path d="M30 47 L48 43 M82 43 L100 47" stroke="${EYE_INK}" stroke-width="5" stroke-linecap="round" fill="none"/>
-               <ellipse cx="39" cy="52" rx="5" ry="5" fill="${EYE_INK}"/><ellipse cx="91" cy="52" rx="5" ry="5" fill="${EYE_INK}"/>`
+            ? `<path d="M40 58 L58 62 M72 62 L90 58" stroke="${EYE_INK}" stroke-width="5" stroke-linecap="round" fill="none"/>
+               <ellipse cx="50" cy="66" rx="5" ry="5" fill="${EYE_INK}"/><ellipse cx="80" cy="66" rx="5" ry="5" fill="${EYE_INK}"/>`
             : mood === "happy"
-              ? `<path d="M30 48 Q39 38 48 48 M82 48 Q91 38 100 48" stroke="${EYE_INK}" stroke-width="5" stroke-linecap="round" fill="none"/>`
-              : `<ellipse cx="39" cy="50" rx="9" ry="10" fill="${EYE_INK}"/><ellipse cx="91" cy="50" rx="9" ry="10" fill="${EYE_INK}"/>
-                 <ellipse cx="36" cy="46" rx="3" ry="3" fill="#ffffff"/><ellipse cx="88" cy="46" rx="3" ry="3" fill="#ffffff"/>`;
+              ? `<path d="M42 62 Q50 52 58 62 M72 62 Q80 52 88 62" stroke="${EYE_INK}" stroke-width="5" stroke-linecap="round" fill="none"/>`
+              : `<path d="M42 60 L58 60 M72 60 L88 60" stroke="${EYE_INK}" stroke-width="6" stroke-linecap="round" fill="none"/>`;
     const mouth =
         mood === "sad"
-            ? `<path d="M56 80 Q65 73 74 80" stroke="${EYE_INK}" stroke-width="4" stroke-linecap="round" fill="none"/>`
+            ? `<path d="M56 92 Q65 86 74 92" stroke="${EYE_INK}" stroke-width="4" stroke-linecap="round" fill="none"/>`
             : mood === "happy"
-              ? `<path d="M54 74 Q65 86 76 74" stroke="${EYE_INK}" stroke-width="4" stroke-linecap="round" fill="none"/>`
-              : `<path d="M55 75 Q65 83 75 75" stroke="${EYE_INK}" stroke-width="4" stroke-linecap="round" fill="none"/>`;
+              ? `<path d="M54 86 Q65 98 76 86" stroke="${EYE_INK}" stroke-width="4" stroke-linecap="round" fill="none"/>`
+              : `<path d="M56 88 Q65 94 74 88" stroke="${EYE_INK}" stroke-width="4" stroke-linecap="round" fill="none"/>`;
     return `<svg viewBox="0 0 130 130" width="${size}" height="${size}" aria-hidden="true">
-        <ellipse cx="22" cy="40" rx="15" ry="16" fill="${FUR}"/>
-        <ellipse cx="108" cy="40" rx="15" ry="16" fill="${FUR}"/>
-        <ellipse cx="22" cy="40" rx="8" ry="9" fill="${FACE}"/>
-        <ellipse cx="108" cy="40" rx="8" ry="9" fill="${FACE}"/>
-        <ellipse cx="65" cy="58" rx="40" ry="38" fill="${FUR}"/>
-        <ellipse cx="65" cy="60" rx="30" ry="28" fill="${FACE}"/>
+        <path d="${STONE}" fill="${FACE}" stroke="#5e4532" stroke-width="4" stroke-linejoin="round"/>
+        <path d="${STONE}" fill="none" stroke="#a5825f" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="${CRACK}" stroke="#6f5239" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <path d="M104 34 L110 46" stroke="#6f5239" stroke-width="3" fill="none" stroke-linecap="round"/>
         ${eyes}
-        <ellipse cx="65" cy="76" rx="20" ry="14" fill="${MUZZLE}"/>
-        <ellipse cx="65" cy="72" rx="5" ry="4" fill="${EYE_INK}"/>
         ${mouth}
     </svg>`;
 }

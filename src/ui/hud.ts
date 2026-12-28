@@ -2,7 +2,7 @@
 // match's numbers, nothing of its own. The bar under the scores is there so someone watching can tell who is ahead
 // without being told.
 import { BLUE, EMPTY, RED } from "../match/board.js";
-import { CREAM, DIM, FUR, INK, LINE, MUZZLE, PLATE, SIDE_NAMES, WARM, faceSvg } from "../view/munyuk.js";
+import { CREAM, DIM, FUR, INK, LINE, MUZZLE, PLATE, SIDE_NAMES, WARM, faceSvg } from "../view/sabet.js";
 
 const STYLE = `
 #hud { position: absolute; inset: 0; pointer-events: none; font: 14px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; color: ${INK}; }

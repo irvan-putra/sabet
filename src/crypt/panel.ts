@@ -3,7 +3,7 @@
 // Drawn in the same language as the board: the warm ground, the four fur tones, rounded shapes and no sharp corners,
 // so the room a player is in and the tiles they are taking do not look like two different games.
 import { type Crypt } from "./room.js";
-import { DIM, INK, LINE, MUZZLE, PLATE, WARM, faceSvg } from "../view/munyuk.js";
+import { DIM, INK, LINE, MUZZLE, PLATE, WARM, faceSvg } from "../view/sabet.js";
 
 const STYLE = `
 #panel { position: absolute; inset: 0; pointer-events: none; font: 14px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; color: ${INK}; }

@@ -1,7 +1,7 @@
 // The way two people get into one room: one opens it and reads out a code, the other types it in. It also takes the
 // invite link, which joins while the page loads.
 import { Session } from "@purrnet/cheetah";
-import { DIM, INK, LINE, MUZZLE, PLATE, WARM, faceSvg } from "../view/munyuk.js";
+import { DIM, INK, LINE, MUZZLE, PLATE, WARM, faceSvg } from "../view/sabet.js";
 
 const STYLE = `
 #lobby { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: safe center; gap: 10px; padding: 14px 18px; text-align: center; overflow-y: auto; overscroll-behavior: contain; background: rgba(20, 16, 13, .94); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: ${INK}; }

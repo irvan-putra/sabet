@@ -1,7 +1,7 @@
 // The page's three.js scene: the camera, the light and the board's base plate. Nothing here is part of the match.
 import * as THREE from "three";
 import { TILE_GAP, TILES, TILE_SIZE } from "../match/layout.js";
-import { GROUND, PLATE, roundedBox } from "./munyuk.js";
+import { GROUND, PLATE, roundedBox } from "./sabet.js";
 
 /** The board's width in world units: four tiles and the gaps between them. */
 export const BOARD_SPAN = TILES * (TILE_SIZE + TILE_GAP);

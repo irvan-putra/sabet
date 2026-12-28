@@ -2,12 +2,12 @@
 // file only colours, lifts and pops them, and gives each one a face.
 //
 // The face is how a tile says what it is: shut eyes when nothing is happening on it, open eyes with the catchlight when
-// it is the lit one, and the happy shut eyes once somebody has claimed it. That is munyuk's own two ways of drawing an
-// eye - a line and a circle with a white dot - so a board of tiles reads as a row of the same small animal.
+// it is the lit one, and the happy shut eyes once somebody has claimed it. That is Sabet's own two ways of drawing an
+// eye - a carved notch and a warm open eye - so a board of tiles reads as a row of the same small stone spirit.
 import * as THREE from "three";
 import { EMPTY, type Sabet } from "../match/board.js";
 import { TILE_HEIGHT, TILE_SIZE } from "../match/layout.js";
-import { FUR, CREAM, UNCLAIMED, WARM, faceTexture, roundedBox, type FaceState } from "./munyuk.js";
+import { FUR, CREAM, UNCLAIMED, WARM, faceTexture, roundedBox, type FaceState } from "./sabet.js";
 
 const EMPTY_COLOR = parseInt(UNCLAIMED.slice(1), 16);
 const RED_COLOR = parseInt(FUR.slice(1), 16);

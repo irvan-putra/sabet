@@ -9,7 +9,7 @@ import "../ui/shell.css";
 import { mountLobby } from "../ui/lobby.js";
 import { createBoard, type BoardView } from "../view/board.js";
 import { createStage, fitStage } from "../view/stage.js";
-import { CREAM, FUR, UNCLAIMED, WARM } from "../view/munyuk.js";
+import { CREAM, FUR, UNCLAIMED, WARM } from "../view/sabet.js";
 import { CryptMonster } from "./monster.js";
 import { mountPanel } from "./panel.js";
 import { Crypt } from "./room.js";
