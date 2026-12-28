@@ -9,6 +9,7 @@ import "../ui/shell.css";
 import { mountLobby } from "../ui/lobby.js";
 import { createBoard, type BoardView } from "../view/board.js";
 import { createStage, fitStage } from "../view/stage.js";
+import { CREAM, FUR, UNCLAIMED, WARM } from "../view/munyuk.js";
 import { CryptMonster } from "./monster.js";
 import { mountPanel } from "./panel.js";
 import { Crypt } from "./room.js";
@@ -30,8 +31,12 @@ const roomOf = () => {
 };
 const monstersOf = () => sim.entities(CryptMonster);
 
-/** A monster's colour, by seat. Seat 0 is nobody. */
-const SEAT_COLOURS = ["#2b3442", "#e0524a", "#4a8ce0", "#5fd39a", "#ffd166", "#c98bf0"];
+/**
+ * A monster's colour, by seat. Seat 0 is nobody. The first three are the monkey's own fur, cream and warm tone; the
+ * last two are the same family one step out, because five monsters have to be told apart on a warm board and the
+ * sprite only carries four tones.
+ */
+const SEAT_COLOURS = [UNCLAIMED, FUR, CREAM, WARM, "#b4553a", "#97a05a"];
 const PALETTE = SEAT_COLOURS.map((hex) => parseInt(hex.slice(1), 16));
 
 const role = (): string => {
