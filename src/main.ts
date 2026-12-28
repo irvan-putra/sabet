@@ -26,8 +26,27 @@ const sideOf = (player: number): number =>
     player !== 0 && player === Sabet.redSeat ? RED : player !== 0 && player === Sabet.blueSeat ? BLUE : EMPTY;
 
 let boardView: BoardView | null = null;
-const hud = mountHud(frame, () => boardOf()?.again());
-const lobby = mountLobby(frame);
+let hostLeft = false;
+
+/** The three named levels, as bot styles. Measured in the bot-against-bot runs: the waiter loses badly (1-15 to the
+ * steady), the steady trades with the rusher, and the rusher wins more than it loses, so the rusher is the hard one. */
+const STYLE_FOR_LEVEL = [2, 0, 1];
+
+/** A solo round against the bot. The level is 0 easy, 1 normal, 2 hard. */
+function playBot(level = 1): void {
+    const style = STYLE_FOR_LEVEL[level] ?? 0;
+    hostLeft = false;
+    boardOf()?.playBot(style);
+}
+
+const hud = mountHud(frame, () => boardOf()?.again(), () => playBot(1));
+const lobby = mountLobby(frame, undefined, (style) => playBot(style));
+
+// The host runs the match. When the host leaves, the room is over, and the card says so rather than offering a rematch
+// that could never happen.
+Session.onDisconnected(({ reason }) => {
+    if (reason === "server-left") hostLeft = true;
+});
 
 // The tap needs nothing here: Cheetah reads the pointer on this canvas once a tick (src/match/tap.ts), the match turns
 // it into a tile, and the board decides who claimed it.
@@ -58,9 +77,12 @@ function rendererLoop(): void {
                 remaining: board.remaining,
                 winner: board.winner,
                 side: sideOf(sim.status.player),
+                bot: Sabet.botSide,
+                countdown: board.countdown,
+                hostLeft,
             });
         }
-        lobby(Session.players.length);
+        lobby(Session.players.length, Sabet.botSide);
         stage.renderer.render(stage.scene, stage.camera);
     });
 }
@@ -101,5 +123,23 @@ if (import.meta.env.DEV) {
         onScreen,
         screenPoint,
         center: (i: number) => boardOf()?.centers[i] ?? null,
+        bots: (a: number, b: number) => boardOf()?.playBots(a, b),
+        record: () => {
+            const board = boardOf();
+            if (!board) return null;
+            return {
+                red: board.red,
+                blue: board.blue,
+                winner: board.winner,
+                phase: board.phase,
+                countdown: board.countdown,
+                log: Array.from(board.logTile).map((tile, i) => ({
+                    tile,
+                    side: board.logSide[i],
+                    at: board.logAt[i],
+                    wait: board.logWait[i],
+                })),
+            };
+        },
     };
 }

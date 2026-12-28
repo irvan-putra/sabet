@@ -16,12 +16,15 @@ import {
 } from "@purrnet/cheetah";
 import { ROUND_SECONDS, TAP_RADIUS, TILES, TILE_GAP, TILE_SIZE } from "./layout.js";
 import { Tapped } from "./tap.js";
+import { FEINTER, RUSHER, WAITER } from "./bot.js";
 
 /** Who owns a tile: nobody, the red player, the blue player. */
 export const EMPTY = 0;
 export const RED = 1;
 export const BLUE = 2;
 
+/** The players are in and the countdown that opens a round is running. */
+const COUNTING = 4;
 /** No second player yet, so nothing is being played. */
 const WAITING = 0;
 /** A round is running. */
@@ -45,6 +48,21 @@ export class Sabet extends Simulated {
      * the one that must not come straight back.
      */
     lastLit: i32 = -1;
+    /** Each bot's aim on the lit tile: when it goes for it, and whether it lets this one by. */
+    botAimRed: i32 = -1;
+    botReadyRed: f32 = 0;
+    botMissedRed = false;
+    botAimBlue: i32 = -1;
+    botReadyBlue: f32 = 0;
+    botMissedBlue = false;
+    /** When the lit tile lit, and every claim of the round: tile, side, when, and how long it waited. Centiseconds. */
+    litAt: f32 = 0;
+    logTile: i32[] = [];
+    logSide: i32[] = [];
+    logAt: i32[] = [];
+    logWait: i32[] = [];
+    /** Seconds left of the countdown before a round. */
+    countdown: f32 = 0;
     /** Seconds left in the round. */
     remaining: f32 = ROUND_SECONDS;
     /** WAITING, PLAYING, OVER or SUDDEN. */
@@ -64,6 +82,10 @@ export class Sabet extends Simulated {
     /** The two seats. A player keeps theirs while they stay in the match. */
     static redSeat: PlayerID = noPlayer;
     static blueSeat: PlayerID = noPlayer;
+    /** The bot in each seat: -1 for none, or the style it plays. `botSide` is the side a bot holds, for the page. */
+    static botRed: i32 = -1;
+    static botBlue: i32 = -1;
+    static botSide: i32 = 0;
 
     /** The match started, before anyone joined: the board is the match's, not a player's. */
     @on(Events.Started) static start() {
@@ -91,8 +113,15 @@ export class Sabet extends Simulated {
     }
 
     /** One tick of the round: the clock, the light, and the end of the sixty seconds. */
+    /** Both seats taken, by a player or by a bot. */
+    seated(): boolean {
+        const red = Sabet.redSeat !== noPlayer || Sabet.botRed >= 0;
+        const blue = Sabet.blueSeat !== noPlayer || Sabet.botBlue >= 0;
+        return red && blue;
+    }
+
     @simulate tick() {
-        if (Sabet.redSeat === noPlayer || Sabet.blueSeat === noPlayer) {
+        if (!this.seated()) {
             if (this.phase !== WAITING) {
                 this.phase = WAITING;
                 this.lit = -1;
@@ -101,7 +130,22 @@ export class Sabet extends Simulated {
             }
             return;
         }
-        if (this.phase === WAITING) this.begin();
+        // A round opens on a countdown, never on the clock already running before the other player is in.
+        if (this.phase === WAITING) {
+            this.begin();
+            return;
+        }
+        if (this.phase === COUNTING) {
+            this.countdown -= Match.deltaTime;
+            if (this.countdown <= 0) {
+                this.countdown = 0;
+                this.phase = PLAYING;
+                this.clock = 0;
+                this.remaining = ROUND_SECONDS;
+                this.lit = -1;
+            }
+            return;
+        }
         if (this.phase !== PLAYING && this.phase !== SUDDEN) return;
 
         this.clock += Match.deltaTime;
@@ -119,6 +163,7 @@ export class Sabet extends Simulated {
         }
         // The light moves on when the tile is claimed (which clears it) or when its window runs out.
         if (this.lit < 0 || this.clock >= this.nextAt) this.lightNext();
+        this.runBot();
     }
 
     /**
@@ -130,14 +175,102 @@ export class Sabet extends Simulated {
         if (this.phase !== PLAYING && this.phase !== SUDDEN) return;
         if (e.player !== Sabet.redSeat && e.player !== Sabet.blueSeat) return;
         const tile = this.nearest(e.at.x, e.at.z);
+        this.take(tile, e.player === Sabet.redSeat ? RED : BLUE);
+    }
+
+    /** One tap, resolved: the lit tile only, and the first tap of a tick takes it. A bot's claim comes through here too. */
+    take(tile: i32, side: i32) {
         if (tile !== this.lit) return;
-        this.tiles[tile] = e.player === Sabet.redSeat ? RED : BLUE;
+        this.logTile.push(tile);
+        this.logSide.push(side);
+        this.logAt.push(Math.floor(this.clock * 100));
+        this.logWait.push(Math.floor((this.clock - this.litAt) * 100));
+        this.tiles[tile] = side;
         this.lastTile = tile;
         this.lastLit = tile;
         this.claims += 1;
         this.count();
         this.lit = -1;
         if (this.phase === SUDDEN) this.finish();
+    }
+
+    /**
+     * The bots play one tile at a time: each decides as soon as a tile lights, waits its reaction time, and lets a share
+     * of tiles go by. The numbers come from its style, and a style never changes during a round.
+     */
+    runBot() {
+        if (Sabet.botRed >= 0) this.runBotSide(RED, Sabet.botRed);
+        if (Sabet.botBlue >= 0) this.runBotSide(BLUE, Sabet.botBlue);
+    }
+
+    runBotSide(side: i32, style: i32) {
+        if (this.lit < 0) return;
+        const aimed = side === RED ? this.botAimRed : this.botAimBlue;
+        if (aimed !== this.lit) {
+            let reaction = this.reactionFor(style);
+            let miss = this.missFor(style);
+            // The feinter comes out fast on every fourth tile and otherwise hangs back.
+            if (style === FEINTER) {
+                if (this.claims % 4 === 0) {
+                    reaction = 0.22;
+                    miss = 0.4;
+                } else {
+                    reaction = 0.6;
+                    miss = 0.04;
+                }
+            }
+            const ready = this.clock + reaction + Math.random() * 0.1;
+            const missed = Math.random() < miss;
+            if (side === RED) {
+                this.botAimRed = this.lit;
+                this.botReadyRed = ready;
+                this.botMissedRed = missed;
+            } else {
+                this.botAimBlue = this.lit;
+                this.botReadyBlue = ready;
+                this.botMissedBlue = missed;
+            }
+            return;
+        }
+        if (side === RED ? this.botMissedRed : this.botMissedBlue) return;
+        if (this.clock < (side === RED ? this.botReadyRed : this.botReadyBlue)) return;
+        this.take(this.lit, side);
+    }
+
+    /** How long a style waits after a tile lights. */
+    reactionFor(style: i32): f32 {
+        if (style === RUSHER) return 0.24;
+        if (style === WAITER) return 0.58;
+        if (style === FEINTER) return 0.3;
+        return 0.36;
+    }
+
+    /** The share of tiles a style lets go by. */
+    missFor(style: i32): f32 {
+        if (style === RUSHER) return 0.28;
+        if (style === WAITER) return 0.05;
+        if (style === FEINTER) return 0.15;
+        return 0.16;
+    }
+
+    /** Starts a solo round against the bot. The player takes red and the bot blue. */
+    @command playBot(style: i32, sender?: Sender) {
+        Sabet.redSeat = sender!;
+        Sabet.blueSeat = noPlayer;
+        Sabet.botRed = -1;
+        Sabet.botBlue = style;
+        Sabet.botSide = BLUE;
+        this.begin();
+    }
+
+    /** Two bots, one a side: for running matches headlessly to see how the styles differ. */
+    @command playBots(styleRed: i32, styleBlue: i32, sender?: Sender) {
+        Sabet.redSeat = noPlayer;
+        Sabet.blueSeat = noPlayer;
+        Sabet.botRed = styleRed;
+        Sabet.botBlue = styleBlue;
+        Sabet.botSide = BLUE;
+        this.begin();
     }
 
     /** Starts another round after one has ended. Either player may ask for it. */
@@ -194,12 +327,19 @@ export class Sabet extends Simulated {
         this.winner = EMPTY;
         this.claims = 0;
         this.lastTile = -1;
+        this.logTile.length = 0;
+        this.logSide.length = 0;
+        this.logAt.length = 0;
+        this.logWait.length = 0;
+        this.botAimRed = -1;
+        this.botAimBlue = -1;
         this.clock = 0;
         this.nextAt = 0;
         this.lit = -1;
         this.lastLit = -1;
         this.remaining = ROUND_SECONDS;
-        this.phase = PLAYING;
+        this.countdown = 3;
+        this.phase = COUNTING;
     }
 
     /** Ends the round: most tiles wins. */
@@ -224,6 +364,7 @@ export class Sabet extends Simulated {
         if (next >= TILES * TILES) next = 0;
         this.lastLit = next;
         this.lit = next;
+        this.litAt = this.clock;
         this.nextAt = this.clock + this.litWindow();
     }
 

@@ -118,7 +118,7 @@ function rendererLoop(): void {
             });
         }
         // Two players is a room: a master and one monster. The lobby stays up until both are in.
-        lobby(Session.players.length < 2 ? 1 : 2);
+        lobby(Session.players.length < 2 ? 1 : 2, 0);
         stage.renderer.render(stage.scene, stage.camera);
     });
 }

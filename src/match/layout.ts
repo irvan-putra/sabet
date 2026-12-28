@@ -5,4 +5,4 @@ export const TILE_SIZE = 1; // one tile's width and depth
 export const TILE_GAP = 0.2; // the space between two tiles
 export const TILE_HEIGHT = 0.14; // how far a tile stands above the board
 export const TAP_RADIUS = 0.85; // how far from a tile's middle a tap still counts for it
-export const ROUND_SECONDS = 60; // how long a round lasts
+export const ROUND_SECONDS = 30; // how long a round lasts

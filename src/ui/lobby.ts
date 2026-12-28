@@ -22,6 +22,8 @@ const STYLE = `
 #lobby .code { font-size: 34px; font-weight: 700; letter-spacing: .3em; padding: 4px 0 4px .3em; color: ${MUZZLE}; }
 #lobby .said { min-height: 1.4em; font-size: 13px; color: ${DIM}; }
 #lobby .or { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: ${DIM}; opacity: .7; }
+#lobby .levels { display: flex; gap: 8px; width: min(100%, 300px); }
+#lobby .levels button { padding: 10px 8px; font-size: 13px; }
 #lobby .pet svg { width: 64px; height: 64px; }
 /* The frame is a square of the shorter side, so a phone in landscape gives the room screen very little height. Everything
    shrinks to fit before anything scrolls. */
@@ -51,7 +53,11 @@ type Mode = "alone" | "opening" | "hosting" | "joining" | "joined";
 export const TAP_RACE_LINE =
     "Two players, one tap. Sixty seconds, and the most tiles wins. A tile is one of these faces: it opens its eyes when it lights.";
 
-export function mountLobby(frame: HTMLElement, line: string = TAP_RACE_LINE): (players: number) => void {
+export function mountLobby(
+    frame: HTMLElement,
+    line: string = TAP_RACE_LINE,
+    onPlayBot: (style: number) => void = () => {},
+): (players: number, bot: number) => void {
     const style = document.createElement("style");
     style.textContent = STYLE;
     const box = document.createElement("div");
@@ -65,6 +71,12 @@ export function mountLobby(frame: HTMLElement, line: string = TAP_RACE_LINE): (p
         <div class="row"><input data-code placeholder="ROOM CODE" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" /><button type="button" class="ghost" data-join>Join</button></div>
         <div class="code" data-room hidden></div>
         <div class="row" data-link-row hidden><button type="button" class="ghost" data-link>Copy invite link</button></div>
+        <div class="or" data-solo-or>or play the bot</div>
+        <div class="levels" data-levels>
+            <button type="button" data-level="0">Easy</button>
+            <button type="button" data-level="1">Normal</button>
+            <button type="button" data-level="2">Hard</button>
+        </div>
         <div class="said" data-said></div>`;
     frame.append(style, box);
 
@@ -76,6 +88,14 @@ export function mountLobby(frame: HTMLElement, line: string = TAP_RACE_LINE): (p
     const linkRow = box.querySelector<HTMLElement>("[data-link-row]")!;
     const linkButton = box.querySelector<HTMLButtonElement>("[data-link]")!;
     const said = box.querySelector<HTMLElement>("[data-said]")!;
+    const soloOr = box.querySelector<HTMLElement>("[data-solo-or]")!;
+    const levels = box.querySelector<HTMLElement>("[data-levels]")!;
+    for (const button of Array.from(box.querySelectorAll<HTMLButtonElement>("[data-level]"))) {
+        button.addEventListener("click", () => {
+            button.blur();
+            onPlayBot(Number(button.dataset.level));
+        });
+    }
 
     let mode: Mode = "alone";
     let room = "";
@@ -87,6 +107,8 @@ export function mountLobby(frame: HTMLElement, line: string = TAP_RACE_LINE): (p
     function render(): void {
         const alone = mode === "alone";
         openRow.hidden = !alone;
+        soloOr.hidden = !alone;
+        levels.hidden = !alone;
         codeInput.parentElement!.hidden = !alone;
         box.querySelector<HTMLElement>(".or")!.hidden = !alone;
         openButton.disabled = mode === "opening";
@@ -175,8 +197,8 @@ export function mountLobby(frame: HTMLElement, line: string = TAP_RACE_LINE): (p
 
     render();
 
-    return (players: number): void => {
-        const wanted = players < 2;
+    return (players: number, bot: number): void => {
+        const wanted = players < 2 && bot === 0;
         if (wanted !== shown) {
             shown = wanted;
             box.classList.toggle("on", wanted);
