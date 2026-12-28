@@ -41,6 +41,7 @@ const STYLE = `
   #lobby .pet svg { width: 44px; height: 44px; }
   #lobby h1 { font-size: 22px; }
   #lobby p { font-size: 12px; }
+#lobby .notice { width: 100%; padding: 9px 12px; border-radius: 12px; background: ${WARM}; color: #1c1612; font-weight: 700; font-size: 13px; line-height: 1.3; }
   #lobby .code { font-size: 26px; }
   #lobby button, #lobby input { padding: 9px 12px; }
 }
@@ -53,11 +54,16 @@ type Mode = "alone" | "opening" | "hosting" | "joining" | "joined";
 export const TAP_RACE_LINE =
     "Two players, one tap. Thirty seconds, and the most tiles wins. A tile is one of these faces: it opens its eyes when it lights.";
 
+export type LobbyUpdate = ((players: number, bot: number) => void) & {
+    /** A message that outlives the board, such as a room that ended because the host left. */
+    notice: (text: string | null) => void;
+};
+
 export function mountLobby(
     frame: HTMLElement,
     line: string = TAP_RACE_LINE,
     onPlayBot: (style: number) => void = () => {},
-): (players: number, bot: number) => void {
+): LobbyUpdate {
     const style = document.createElement("style");
     style.textContent = STYLE;
     const box = document.createElement("div");
@@ -66,6 +72,7 @@ export function mountLobby(
         <div class="pet">${faceSvg(88, "calm")}</div>
         <h1>sabet</h1>
         <p>${line}</p>
+        <div class="notice" data-notice hidden></div>
         <div class="row" data-open-row><button type="button" data-open>Open a room</button></div>
         <div class="or">or</div>
         <div class="row"><input data-code placeholder="ROOM CODE" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" /><button type="button" class="ghost" data-join>Join</button></div>
@@ -80,6 +87,7 @@ export function mountLobby(
         <div class="said" data-said></div>`;
     frame.append(style, box);
 
+    const notice = box.querySelector<HTMLElement>("[data-notice]")!;
     const openRow = box.querySelector<HTMLElement>("[data-open-row]")!;
     const openButton = box.querySelector<HTMLButtonElement>("[data-open]")!;
     const codeInput = box.querySelector<HTMLInputElement>("[data-code]")!;
@@ -197,7 +205,7 @@ export function mountLobby(
 
     render();
 
-    return (players: number, bot: number): void => {
+    const update = (players: number, bot: number): void => {
         const wanted = players < 2 && bot === 0;
         if (wanted !== shown) {
             shown = wanted;
@@ -209,4 +217,10 @@ export function mountLobby(
             render();
         }
     };
+    // The board is gone by the time a room ends, so this is the only place left that can tell a player why.
+    update.notice = (text: string | null): void => {
+        notice.hidden = !text;
+        notice.textContent = text ?? "";
+    };
+    return update;
 }

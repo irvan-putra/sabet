@@ -36,7 +36,23 @@ const STYLE_FOR_LEVEL = [2, 0, 1];
 function playBot(level = 1): void {
     const style = STYLE_FOR_LEVEL[level] ?? 0;
     hostLeft = false;
+    lobby.notice(null);
+    showRelayLine();
     boardOf()?.playBot(style);
+}
+
+/** The relay draws its own line when a room ends. Ours says it better, so that line is put away until the next game. */
+const relayLineHidden: HTMLElement[] = [];
+function hideRelayLine(): void {
+    for (const said of document.querySelectorAll<HTMLElement>(".said")) {
+        if (!/host left|match ended/i.test(said.textContent ?? "")) continue;
+        if (relayLineHidden.includes(said)) continue;
+        said.style.display = "none";
+        relayLineHidden.push(said);
+    }
+}
+function showRelayLine(): void {
+    for (const el of relayLineHidden.splice(0)) el.style.display = "";
 }
 
 const hud = mountHud(frame, () => boardOf()?.again(), () => playBot(1));
@@ -45,7 +61,11 @@ const lobby = mountLobby(frame, undefined, (style) => playBot(style));
 // The host runs the match. When the host leaves, the room is over, and the card says so rather than offering a rematch
 // that could never happen.
 Session.onDisconnected(({ reason }) => {
-    if (reason === "server-left") hostLeft = true;
+    if (reason !== "server-left") return;
+    hostLeft = true;
+    // Drawn where the page still exists: the board is torn down with the room, the lobby is not.
+    lobby.notice("The host left, so this match is over.");
+    hideRelayLine();
 });
 
 // The tap needs nothing here: Cheetah reads the pointer on this canvas once a tick (src/match/tap.ts), the match turns
@@ -81,8 +101,12 @@ function rendererLoop(): void {
                 countdown: board.countdown,
                 hostLeft,
             });
+        } else {
+            hud.blank();
+            if (hostLeft) hideRelayLine();
         }
-        lobby(Session.players.length, Sabet.botSide);
+        // A room that ended is not a room with two players in it: the lobby has to come back even if the seat count lags.
+        lobby(hostLeft ? 0 : Session.players.length, hostLeft ? 0 : Sabet.botSide);
         stage.renderer.render(stage.scene, stage.camera);
     });
 }

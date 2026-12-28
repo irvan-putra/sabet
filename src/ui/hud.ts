@@ -55,7 +55,12 @@ export interface HudState {
 }
 
 /** Puts the score bar, the race and the end-of-round card on the frame. */
-export function mountHud(frame: HTMLElement, onAgain: () => void, onPlayBot: () => void): (state: HudState) => void {
+export type HudUpdate = ((state: HudState) => void) & {
+    /** Clears the bar and the hint when there is no board left to describe. */
+    blank: () => void;
+};
+
+export function mountHud(frame: HTMLElement, onAgain: () => void, onPlayBot: () => void): HudUpdate {
     const style = document.createElement("style");
     style.textContent = STYLE;
     const hud = document.createElement("div");
@@ -111,7 +116,7 @@ export function mountHud(frame: HTMLElement, onAgain: () => void, onPlayBot: () 
     let shownCount = -1;
     let shownHostLeft = false;
 
-    return (state: HudState): void => {
+    const update = (state: HudState): void => {
         if (state.red !== shownRed) {
             redScore.textContent = String(state.red);
             shownRed = state.red;
@@ -179,4 +184,13 @@ export function mountHud(frame: HTMLElement, onAgain: () => void, onPlayBot: () 
                   ? "Tap the lit tile"
                   : "";
     };
+    update.blank = (): void => {
+        hint.textContent = "";
+        card.classList.remove("on");
+        hud.querySelector<HTMLElement>(".top")!.style.opacity = "0";
+        race.style.opacity = "0";
+        count.classList.remove("on");
+        count.textContent = "";
+    };
+    return update;
 }
