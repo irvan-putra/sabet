@@ -24,15 +24,15 @@ export const RED = 1;
 export const BLUE = 2;
 
 /** The players are in and the countdown that opens a round is running. */
-const COUNTING = 4;
+export const COUNTING = 4;
 /** No second player yet, so nothing is being played. */
-const WAITING = 0;
+export const WAITING = 0;
 /** A round is running. */
-const PLAYING = 1;
+export const PLAYING = 1;
 /** The round is over, and the score settled it. */
-const OVER = 2;
+export const OVER = 2;
 /** A round that ended level: the next tile claimed decides it. */
-const SUDDEN = 3;
+export const SUDDEN = 3;
 
 /** The board and the round: one entity holds both. */
 export class Sabet extends Simulated {

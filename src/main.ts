@@ -5,7 +5,7 @@ import { Simulation } from "@purrnet/three";
 import "./ui/shell.css";
 // Written by `npm run dev` and `npm run build`. Run one of them once before `tsc --noEmit` on a fresh checkout.
 import { game } from "./game/game.js";
-import { BLUE, EMPTY, RED, Sabet } from "./match/board.js";
+import { BLUE, COUNTING, EMPTY, OVER, PLAYING, RED, Sabet, SUDDEN, WAITING } from "./match/board.js";
 import { TILE_HEIGHT } from "./match/layout.js";
 import { mountHud } from "./ui/hud.js";
 import { mountLobby } from "./ui/lobby.js";
@@ -27,6 +27,31 @@ const sideOf = (player: number): number =>
 
 let boardView: BoardView | null = null;
 let hostLeft = false;
+
+/**
+ * A guest runs the same simulation as the host and also hears the host's snapshots, so its own countdown can restart
+ * under it: the numeral jumps and the count comes back over a round that has already begun. What is drawn is the host's
+ * number, clamped so it only ever goes down, and once the round has started the count does not come back until the next
+ * one. The simulation itself is left alone.
+ */
+let countdownShown = 0;
+let countStarted = false;
+let lastPhase = 0;
+
+function steadyCountdown(phase: number, countdown: number): { phase: number; countdown: number } {
+    if (phase === COUNTING) {
+        if (countStarted) return { phase: PLAYING, countdown: 0 };
+        countdownShown = lastPhase === COUNTING ? Math.min(countdownShown, countdown) : countdown;
+    } else if (phase === PLAYING || phase === SUDDEN) {
+        countStarted = true;
+        countdownShown = 0;
+    } else if (phase === WAITING || phase === OVER) {
+        countStarted = false;
+        countdownShown = 0;
+    }
+    lastPhase = phase;
+    return { phase, countdown: countdownShown };
+}
 
 /** The three named levels, as bot styles. Measured in the bot-against-bot runs: the waiter loses badly (1-15 to the
  * steady), the steady trades with the rusher, and the rusher wins more than it loses, so the rusher is the hard one. */
@@ -90,15 +115,16 @@ function rendererLoop(): void {
                 stage.scene.add(boardView.group);
             }
             boardView.show(board, time);
+            const steady = steadyCountdown(board.phase, board.countdown);
             hud({
-                phase: board.phase,
+                phase: steady.phase,
                 red: board.red,
                 blue: board.blue,
                 remaining: board.remaining,
                 winner: board.winner,
                 side: sideOf(sim.status.player),
                 bot: Sabet.botSide,
-                countdown: board.countdown,
+                countdown: steady.countdown,
                 hostLeft,
             });
         } else {
