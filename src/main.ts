@@ -165,6 +165,7 @@ if (import.meta.env.DEV) {
                 remaining: board.remaining,
                 claims: board.claims,
                 winner: board.winner,
+                window: board.litWindow(),
             };
         },
         players: () => Session.players.length,

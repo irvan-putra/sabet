@@ -14,7 +14,7 @@ import {
     type PlayerID,
     type Sender,
 } from "@purrnet/cheetah";
-import { ROUND_SECONDS, SUDDEN_SECONDS, TAP_RADIUS, TILES, TILE_GAP, TILE_SIZE } from "./layout.js";
+import { ROUND_SECONDS, SUDDEN_AFTER_FLOOR, SUDDEN_FLOOR, SUDDEN_RAMP, TAP_RADIUS, TILES, TILE_GAP, TILE_SIZE } from "./layout.js";
 import { Tapped } from "./tap.js";
 import { EASY_MISS, EASY_REACTION, FEINTER, HARD_MISS, HARD_REACTION, NORMAL_MISS, NORMAL_REACTION, RUSHER, WAITER } from "./bot.js";
 
@@ -75,8 +75,8 @@ export class Sabet extends Simulated {
     /** How many tiles have been claimed, and which one last, so the page can flash it. */
     claims: i32 = 0;
     lastTile: i32 = -1;
-    /** Seconds left to decide a round that ended level, before it is called a draw. */
-    sudden: f32 = SUDDEN_SECONDS;
+    /** The round clock when sudden death began, so the ramp knows how far into it the round is. */
+    suddenStart: f32 = 0;
     /** The round's own clock, in seconds, and the moment the lit tile gives up. */
     clock: f32 = 0;
     nextAt: f32 = 0;
@@ -157,19 +157,17 @@ export class Sabet extends Simulated {
                 this.remaining = 0;
                 if (this.red === this.blue) {
                     this.phase = SUDDEN;
-                    this.sudden = SUDDEN_SECONDS;
+                    this.suddenStart = this.clock;
                 } else {
                     this.finish();
                     return;
                 }
             }
-        } else {
-            // Sudden death has a limit of its own: run it out level and the round ends as a draw instead of waiting
-            // for a tap that may never come.
-            this.sudden -= Match.deltaTime;
-            if (this.sudden < 0) this.sudden = 0;
-            this.remaining = this.sudden;
-            if (this.sudden <= 0) {
+        }
+        // A round that is still level once the floor has had its stretch ends as a draw rather than waiting for a tap.
+        if (this.phase === SUDDEN) {
+            const floorAt: f32 = (0.45 - SUDDEN_FLOOR) / SUDDEN_RAMP;
+            if (this.clock - this.suddenStart >= floorAt + SUDDEN_AFTER_FLOOR) {
                 this.finish();
                 return;
             }
@@ -351,7 +349,7 @@ export class Sabet extends Simulated {
         this.lit = -1;
         this.lastLit = -1;
         this.remaining = ROUND_SECONDS;
-        this.sudden = SUDDEN_SECONDS;
+        this.suddenStart = 0;
         this.countdown = 3;
         this.phase = COUNTING;
     }
@@ -382,10 +380,29 @@ export class Sabet extends Simulated {
         this.nextAt = this.clock + this.litWindow();
     }
 
-    /** How long a lit tile waits to be claimed before the next one lights. It shortens as the round runs. */
+    /**
+     * How long a lit tile waits to be claimed before the next one lights. It shortens as the round runs, and in sudden
+     * death it keeps shortening so a round that ended level cannot sit there: the window is the board's, not a player's,
+     * so both seats feel exactly the same tightening, tile for tile.
+     *
+     * The shape is linear: SUDDEN_RAMP off the window every second of sudden death, from the round's own floor of 0.45s
+     * to SUDDEN_FLOOR, which it then holds. Linear because both players can feel the same step from one tile to the next
+     * and neither is surprised by a cliff; the floor because a window much under 0.30s is shorter than a fast tap plus
+     * the phone's own input delay, so the tile would move on before anyone could take it and the round would never end.
+     * 0.30s is still playable: the fastest bot reacts in 0.24s and a quick human is around 0.25s.
+     *
+     * The floor is not the end of the round. Once the window has been at the floor for SUDDEN_AFTER_FLOOR seconds with
+     * nobody claiming, the round ends level: a defined finish instead of a room that waits forever, and the one route
+     * that makes the draw card reachable.
+     */
     litWindow(): f32 {
-        const w = 1.3 - 0.85 * (this.clock / ROUND_SECONDS);
-        if (w < 0.45) return 0.45;
+        let w = 1.3 - 0.85 * (this.clock / ROUND_SECONDS);
+        if (w < 0.45) w = 0.45;
+        if (this.phase === SUDDEN) {
+            w = 0.45 - SUDDEN_RAMP * (this.clock - this.suddenStart);
+            if (w < SUDDEN_FLOOR) w = SUDDEN_FLOOR;
+        }
         return w;
     }
+
 }

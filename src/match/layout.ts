@@ -6,7 +6,10 @@ export const TILE_GAP = 0.2; // the space between two tiles
 export const TILE_HEIGHT = 0.14; // how far a tile stands above the board
 export const TAP_RADIUS = 0.85; // how far from a tile's middle a tap still counts for it
 export const ROUND_SECONDS = 30; // how long a round lasts
-// How long a round that ends level has to be decided. Long enough that both players get several tiles and a fair
-// reaction to each (a lit tile at the end of a round waits about half a second), short enough that a room where nobody
-// taps is not left hanging: eight seconds is roughly a quarter of a round.
-export const SUDDEN_SECONDS = 8;
+// Sudden death: the lit window tightens by this much every second, down to a floor it holds.
+export const SUDDEN_RAMP = 0.015; // seconds off the window, per second of sudden death
+export const SUDDEN_FLOOR = 0.3; // the window sudden death never goes below
+// And how long the round is given at that floor before it is called a draw: ten seconds is about thirty-three tiles,
+// which is more than enough for either player to take one, so a round that is still level after it is genuinely
+// undecided rather than merely slow.
+export const SUDDEN_AFTER_FLOOR = 10.0; // seconds at the floor before a level round ends as a draw
