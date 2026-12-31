@@ -55,4 +55,17 @@ MIT. See [LICENSE](LICENSE).
 
 ## AI
 
+## Roadmap
+
+Open work, grouped by area. Each line is one issue and the issue holds the detail.
+
+**The design**
+
+- [Asymmetric design: a dungeon master against the monsters, played as a run of rooms](https://github.com/irvan-putra/sabet/issues/1)
+
+**The tap race**
+
+- [The tap race: shorter rounds, a spectator bar, a classic bot, and bot-vs-bot records](https://github.com/irvan-putra/sabet/issues/2)
+
+
 Built with AI assistance at Irvan's direction. See [AI-DECLARATION.md](AI-DECLARATION.md).
